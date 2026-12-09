@@ -20,6 +20,24 @@
     setTimeout(function () { el.classList.add('out'); }, o.ms || 2600);
     setTimeout(function () { el.remove(); }, (o.ms || 2600) + 400);
   };
+  /* Demo ipucu: oturum başına bir kez, Demo düğmesinin yanında küçük, kapatılabilir hap.
+     İçeriği kapatmaz (başlıkların üstündeki boş şeritte durur). */
+  UI.demoTip = function () {
+    try { if (sessionStorage.getItem('tkb-demo-tip')) return; sessionStorage.setItem('tkb-demo-tip', '1'); } catch (e) { /* yok say */ }
+    var phone = T.$('#phone');
+    var old = T.$('.demo-tip', phone);
+    if (old) old.remove();
+    var tip = document.createElement('button');
+    tip.type = 'button';
+    tip.className = 'demo-tip';
+    tip.setAttribute('aria-label', 'İpucu: rolleri denemek için Demo düğmesine dokun. Kapatmak için dokun.');
+    tip.innerHTML = '<span>Rolleri denemek için <b>Demo</b>’ya dokun</span>' + T.icon('x', 13);
+    phone.appendChild(tip);
+    var hide = function () { tip.classList.add('out'); setTimeout(function () { tip.remove(); }, 300); };
+    tip.addEventListener('click', hide);
+    T.$('#demoPill').addEventListener('click', hide, { once: true });
+    setTimeout(hide, 6500);
+  };
   UI.clearToasts = function () { var b = T.$('#toasts'); if (b) b.innerHTML = ''; };
   UI.sim = function (what) { UI.toast((what ? what + ' — ' : '') + 'Prototipte simüle edildi', { icon: 'sparkle' }); };
 
@@ -146,13 +164,29 @@
     }).join('') + '</div>';
   };
 
+  /* Kimlik değişikliğinin geçmişe etkisi (değişiklik yoksa null). Hem satır içi ipucu
+     hem de Kaydet sonrası onay aynı metni kullanır. */
+  UI.identityWarning = function (prev, next) {
+    if (!prev || !prev.identity) return null;
+    if (prev.identity === 'nick' && next.identity === 'real') {
+      return { title: 'Gerçek adına geç?', ok: 'Gerçek adıma geç', text: 'Gerçek adına geçersen bu gruptaki <b>geçmiş istatistiklerin ve sıralaman gerçek adınla görünür</b>. Eski sohbet mesajların takma adla (“' + T.esc(prev.nickname) + '”) kalır.' };
+    }
+    if (prev.identity === 'real' && next.identity === 'nick') {
+      return { title: 'Takma ada geç?', ok: 'Takma ada geç', text: 'Bundan sonra ve raporlarda “' + T.esc(next.nickname || '…') + '” olarak görünürsün. <b>Eski sohbet mesajların gerçek adınla kalır</b>; daha önce gerçek adını görenler bu bağlantıyı kurabilir.' };
+    }
+    if (prev.identity === 'nick' && next.identity === 'nick' && next.nickname && T.low(prev.nickname) !== T.low(next.nickname)) {
+      return { title: 'Takma adını değiştir?', ok: 'Değiştir', text: 'Raporlarda yeni takma adın görünür. Eski sohbet mesajların “' + T.esc(prev.nickname) + '” adıyla kalır; bu ad başka bir üyeye verilmez.' };
+    }
+    return null;
+  };
+
   /* ---------- Kimlik seçici (gerçek ad / takma ad) ----------
      Takma ad benzersizliği grup bazında kontrol edilir. */
   UI.identityPicker = function (o) {
     var u = T.Q.me();
     var nick = o.nickname || u.nickname || '';
     var isNick = o.identity === 'nick';
-    return '<fieldset class="idpick" data-gid="' + (o.gid || '') + '">' +
+    return '<fieldset class="idpick" data-gid="' + (o.gid || '') + '"' + (o.hasPrev ? ' data-prev-identity="' + o.identity + '" data-prev-nick="' + T.esc(o.nickname || '') + '"' : '') + '>' +
       '<legend>Bu grupta nasıl görüneceksin?</legend>' +
       '<label class="idopt"><input type="radio" name="identity" value="real"' + (!isNick ? ' checked' : '') + '>' +
       '<span class="idopt-card">' + UI.userAv(u, 40) + '<span><b>Gerçek adımla katıl</b><small>' + T.esc(u.name) + ' olarak görünürsün</small></span></span></label>' +
@@ -162,16 +196,27 @@
       '<label class="field"><span>Takma adın</span><input type="text" name="nickname" maxlength="24" value="' + T.esc(nick) + '" placeholder="ör. Gece Kuşu" autocomplete="off"></label>' +
       '<p class="field-error" role="alert" hidden></p></div>' +
       '<p class="privacy-note">' + T.icon('lock', 15) + '<span>Takma adla katılırsan yönetici dahil kimse gerçek adını göremez. Sohbette ve raporlarda yalnızca takma adın görünür.</span></p>' +
+      '<p class="id-hint" role="status" aria-live="polite" hidden></p>' +
       '</fieldset>';
   };
   /* Kimlik seçici davranışı; read() → {identity,nickname} | null (hata varsa) */
   UI.bindIdentity = function (root, gid) {
     var fs = T.$('.idpick', root);
     var nf = T.$('.nick-field', fs), err = T.$('.field-error', fs), inp = T.$('input[name=nickname]', fs);
+    var hint = T.$('.id-hint', fs);
+    var prev = fs.dataset.prevIdentity ? { identity: fs.dataset.prevIdentity, nickname: fs.dataset.prevNick } : null;
+    /* Seçim değişince geçmişe etkisini hemen göster */
+    function updateHint() {
+      var cur = { identity: T.$('input[name=identity]:checked', fs).value, nickname: inp.value.trim() };
+      var w = UI.identityWarning(prev, cur);
+      hint.hidden = !w;
+      hint.innerHTML = w ? T.icon('info', 15) + '<span>' + w.text + '</span>' : '';
+    }
     fs.addEventListener('change', function (e) {
       if (e.target.name === 'identity') { nf.hidden = e.target.value !== 'nick'; if (!nf.hidden) inp.focus(); }
+      updateHint();
     });
-    inp.addEventListener('input', function () { err.hidden = true; inp.removeAttribute('aria-invalid'); });
+    inp.addEventListener('input', function () { err.hidden = true; inp.removeAttribute('aria-invalid'); updateHint(); });
     return function read() {
       var identity = T.$('input[name=identity]:checked', fs).value;
       var nickname = inp.value.trim();

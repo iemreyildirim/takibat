@@ -114,7 +114,9 @@ window.T = window.T || {};
        Takibat Test 2 + e       → Takibat Test 2’ye           Grup 5 + e             → Grup 5’e
        Sınıf 10 + de            → Sınıf 10’da                 Kulüp 40 + e           → Kulüp 40’a
        Sabah 5K + e             → Sabah 5K’ya                 THY + e                → THY’ye
-       Grup 100 + in            → Grup 100’ün                 Ekip 3 + de            → Ekip 3’te */
+       Grup 100 + in            → Grup 100’ün                 Ekip 3 + de            → Ekip 3’te
+       Ilık Su + e              → Ilık Su’ya                  Deniz Ersu + e         → Deniz Ersu’ya
+       Akşam Odası + e          → Akşam Odası’na              Dil Kursu + de         → Dil Kursu’nda */
   var VOW = 'aeıioöuü';
   var POSS_HEADS = ['kulübü', 'kulubu', 'ekibi', 'grubu', 'takımı', 'okulu', 'halkası', 'evi', 'odası', 'ailesi', 'derneği', 'topluluğu',
     'çevresi', 'sınıfı', 'kursu', 'birliği', 'vakfı', 'meclisi', 'yürüyüşü', 'saati', 'rutini', 'programı', 'kampı', 'atölyesi', 'kuşu', 'baykuşu'];
@@ -147,7 +149,9 @@ window.T = window.T || {};
     }
     var low = T.low(trimmed);
     var last = low.split(/\s+/).pop();
-    var poss = o.poss != null ? o.poss : (POSS_HEADS.indexOf(last) >= 0 || /(sı|si|su|sü)$/.test(last));
+    /* İyelik: bilinen tamlama başı YA DA uzun bir kelimede ünlüden sonra gelen -sı/-si/-su/-sü
+       (halkası, ailesi, odası). Tek heceli kökler (su) ve ünsüzden sonra gelenler (Ersu) iyelik değildir. */
+    var poss = o.poss != null ? o.poss : (POSS_HEADS.indexOf(last) >= 0 || (last.length > 3 && /[aeıioöuü]s[ıiuü]$/.test(last)));
     return { read: low, poss: poss };
   }
   T.ek = function (word, kind, o) {
@@ -185,7 +189,8 @@ window.T = window.T || {};
       ['Zeynep Kaya', 'e', 'Zeynep Kaya’ya'], ['Can Koç', 'de', 'Can Koç’ta'], ['Ayşe', 'in', 'Ayşe’nin'], ['Ahmet', 'i', 'Ahmet’i'],
       ['Takibat Test 2', 'e', 'Takibat Test 2’ye'], ['Grup 5', 'e', 'Grup 5’e'], ['Sınıf 10', 'de', 'Sınıf 10’da'], ['Kulüp 40', 'e', 'Kulüp 40’a'],
       ['Sabah 5K', 'e', 'Sabah 5K’ya'], ['THY', 'e', 'THY’ye'], ['Grup 100', 'in', 'Grup 100’ün'], ['Ekip 3', 'de', 'Ekip 3’te'],
-      ['Gece Kuşu', 'e', 'Gece Kuşu’na']
+      ['Gece Kuşu', 'e', 'Gece Kuşu’na'], ['Ilık Su', 'e', 'Ilık Su’ya'], ['Deniz Ersu', 'e', 'Deniz Ersu’ya'], ['Mavi Su', 'de', 'Mavi Su’da'],
+      ['Akşam Odası', 'e', 'Akşam Odası’na'], ['Dil Kursu', 'de', 'Dil Kursu’nda'], ['Kitap Okuma Halkası', 'in', 'Kitap Okuma Halkası’nın']
     ];
     return cases.filter(function (c) { return T.ek(c[0], c[1]) !== c[2]; }).map(function (c) { return c[0] + ' + ' + c[1] + ' → ' + T.ek(c[0], c[1]) + ' (beklenen ' + c[2] + ')'; });
   };

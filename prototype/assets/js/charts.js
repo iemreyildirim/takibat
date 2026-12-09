@@ -26,6 +26,13 @@
   };
   /* Render sonrası: halkaları hedef değere kaydır */
   C.animate = function (root) {
+    /* Mürekkep dolumu: önceki değerden yeni değere yükselir */
+    T.$$('[data-fill]', root).forEach(function (el) {
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        el.style.height = el.getAttribute('data-fill') + '%';
+        T.ui.rings[el.getAttribute('data-fill-key')] = +el.getAttribute('data-fill');
+      }); });
+    });
     var els = T.$$('[data-ring]', root);
     if (!els.length) return;
     requestAnimationFrame(function () {

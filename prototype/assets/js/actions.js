@@ -257,7 +257,7 @@
   /* Daha önce bu grupta bulunduysa eski kimliği varsayılan olarak öner */
   function prevIdentity(gid) {
     var m = Q.memAny(gid, me());
-    return m ? { gid: gid, identity: m.identity, nickname: m.nickname } : { gid: gid, identity: 'real' };
+    return m ? { gid: gid, identity: m.identity, nickname: m.nickname, hasPrev: true } : { gid: gid, identity: 'real' };
   }
   function previewCard(g) {
     var admin = Q.persona(g.id, g.adminId);
@@ -309,28 +309,15 @@
   /* ================= Kimlik ================= */
   /* Kimlik değişikliğinin geçmişe etkisini açıklayan uyarı (değişiklik yoksa null).
      prev: mevcut ya da (yeniden katılımda) eski üyelik kaydı */
-  function identityWarning(prev, next) {
-    if (!prev) return null;
-    if (prev.identity === 'nick' && next.identity === 'real') {
-      return { title: 'Gerçek adına geç?', ok: 'Gerçek adıma geç', text: 'Gerçek adına geçersen bu gruptaki <b>geçmiş istatistiklerin ve sıralaman gerçek adınla görünür</b>. Eski sohbet mesajların takma adla (“' + T.esc(prev.nickname) + '”) kalır.' };
-    }
-    if (prev.identity === 'real' && next.identity === 'nick') {
-      return { title: 'Takma ada geç?', ok: 'Takma ada geç', text: 'Bundan sonra ve raporlarda “' + T.esc(next.nickname) + '” olarak görünürsün. <b>Eski sohbet mesajların gerçek adınla kalır</b>; daha önce gerçek adını görenler bu bağlantıyı kurabilir.' };
-    }
-    if (prev.identity === 'nick' && next.identity === 'nick' && T.low(prev.nickname) !== T.low(next.nickname)) {
-      return { title: 'Takma adını değiştir?', ok: 'Değiştir', text: 'Raporlarda yeni takma adın görünür. Eski sohbet mesajların “' + T.esc(prev.nickname) + '” adıyla kalır; bu ad başka bir üyeye verilmez.' };
-    }
-    return null;
-  }
   function confirmIdentity(prev, next) {
-    var w = identityWarning(prev, next);
+    var w = UI.identityWarning(prev, next);
     return w ? UI.confirm({ title: w.title, text: w.text, ok: w.ok }) : Promise.resolve(true);
   }
   A.identitySheet = function (el) {
     var gid = el.dataset.gid, m = Q.mem(gid, me());
     UI.sheet({
       title: 'Kimliğim', sub: T.esc(Q.group(gid).name),
-      html: '<form class="form" id="idForm">' + UI.identityPicker({ gid: gid, identity: m.identity, nickname: m.nickname }) +
+      html: '<form class="form" id="idForm">' + UI.identityPicker({ gid: gid, identity: m.identity, nickname: m.nickname, hasPrev: true }) +
         '<div class="btn-row"><button type="button" class="btn ghost" data-close>Vazgeç</button><button type="submit" class="btn primary">Kaydet</button></div></form>',
       onMount: function (p, close) {
         var read = UI.bindIdentity(p, gid);
@@ -641,6 +628,6 @@
   A.startDemo = function () {
     T.commit(function (s) { s.welcomed = true; s.currentUserId = 'u_ahmet'; });
     go('#/today');
-    setTimeout(function () { UI.toast('Sağ üstteki Demo menüsünden kullanıcı değiştirebilirsin', { icon: 'sparkle', ms: 4200 }); }, 500);
+    UI.demoTip();
   };
 })(window.T);

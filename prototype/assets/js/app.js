@@ -99,6 +99,8 @@
     scroller.className = 'view ' + (view.cls ? view.cls(r.args) : '') + (same ? '' : ' enter') + (view.hideTabs ? ' no-tabs' : '');
     scroller.scrollTop = same ? st : 0;
     if (view.mount) view.mount(scroller, r.args, same);
+    clearTimeout(App._enterT);
+    if (!same) App._enterT = setTimeout(function () { scroller.classList.remove('enter'); }, 1400);
     T.Charts.animate(scroller);
     renderTabbar(view.tab, view.hideTabs);
     renderDemoPill(view.hideDemo);
@@ -148,6 +150,15 @@
   });
   document.addEventListener('contextmenu', function (e) { if (e.target.closest('.check')) e.preventDefault(); });
 
+  /* ---------- Güvenli animasyon kapısı ----------
+     Animasyonlar yalnızca sayfa görünürken açılır; gizlenince kapanır (içerik görünür kalır). */
+  var root = document.documentElement;
+  function syncAnim() {
+    if (document.visibilityState === 'visible') requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('anim-ok'); }); });
+    else root.classList.remove('anim-ok');
+  }
+  document.addEventListener('visibilitychange', syncAnim);
+
   /* ---------- Başlat ---------- */
   T.Store.load();
   T.$('#demoPill').addEventListener('click', function () { T.A.demo(); });
@@ -169,4 +180,5 @@
   window.addEventListener('resize', function () { renderSide(); });
   if (!location.hash) location.replace(T.state.welcomed ? '#/today' : '#/welcome');
   App.render();
+  syncAnim();
 })(window.T);

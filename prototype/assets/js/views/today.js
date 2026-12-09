@@ -16,6 +16,26 @@
     return 'İyi geceler';
   }
 
+  /* "Defterin bu hafta": son 7 gün; her gün tamamlandıkça hücre mürekkeple dolar */
+  function inkWeek(uid, sel) {
+    var keys = T.days(7);
+    var perfect = 0;
+    var cells = keys.map(function (k) {
+      var d = St.dayAll(uid, k);
+      var pct = d.total ? Math.round(d.done / d.total * 100) : 0;
+      var full = d.total && d.done === d.total;
+      if (full) perfect++;
+      var prev = T.ui.rings['iw-' + k];
+      var isT = k === T.today();
+      var tip = T.fmtShort(k) + ': ' + (d.excused ? 'mazeretli' : d.total ? d.done + '/' + d.total + ' görev' : 'görev yok');
+      return '<button type="button" class="iw-day' + (full ? ' full' : '') + (d.excused ? ' exc' : '') + (!d.total && !d.excused ? ' none' : '') + (isT ? ' today' : '') + (k === sel ? ' sel' : '') +
+        '" data-action="pickDate" data-dk="' + k + '" aria-label="' + T.esc(tip) + '">' +
+        '<span class="iw-cell"><i data-fill="' + pct + '" data-fill-key="iw-' + k + '" style="height:' + (prev != null ? prev : 0) + '%"></i>' + (full ? '<b aria-hidden="true">✦</b>' : '') + '</span>' +
+        '<span class="iw-l">' + (isT ? 'Bugün' : T.WD_2[T.wd(k)]) + '</span></button>';
+    }).join('');
+    return '<div class="ink-week"><div class="iw-head"><span>Defterin · son 7 gün</span><b>' + perfect + '/7 tam gün</b></div><div class="iw-row">' + cells + '</div></div>';
+  }
+
   T.Views.today = {
     tab: 'today',
     render: function () {
@@ -65,7 +85,7 @@
         '<div class="streak" aria-label="' + streak + ' günlük seri">' + V.flame(streak) + '</div>' +
         '<p class="hero-msg">' + msg + '</p>' +
         '<button type="button" class="chip-btn" data-action="excuseSheet" data-dk="' + dk + '">' + T.icon('pause', 15) + 'Mazeretli gün</button>' +
-        '</div></section>';
+        '</div>' + inkWeek(uid, dk) + '</section>';
 
       html += V.dateStrip(function (k) { return St.dayAll(uid, k); }, dk);
       html += V.pastBanner(dk);

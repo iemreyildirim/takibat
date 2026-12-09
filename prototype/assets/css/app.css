@@ -198,6 +198,18 @@ a { color: inherit; text-decoration: none; }
 .demo-pill .av { box-shadow: none; }
 .demo-pill:hover { box-shadow: var(--shadow), 0 0 0 1px var(--line-strong); }
 .demo-pill { transition: transform .3s var(--ease), opacity .25s; }
+.demo-tip {
+  position: absolute; z-index: 41; top: calc(var(--safe-t) + 11px); left: 12px; max-width: calc(100% - 196px);
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 11px; min-height: 28px;
+  border-radius: 14px; background: #1F3D33; color: #FFFCF6; font-size: 11.5px; font-weight: 650; line-height: 1.2; text-align: left;
+  box-shadow: var(--shadow-sm); animation: tipin .35s var(--ease) both;
+}
+.demo-tip::after { content: ""; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; background: inherit; transform: translateY(-50%) rotate(45deg); border-radius: 2px; }
+.demo-tip b { color: #F0B14F; }
+.demo-tip .ic { flex: none; opacity: .75; }
+.demo-tip.out { opacity: 0; transform: translateX(-6px); transition: opacity .25s, transform .25s; }
+@keyframes tipin { from { opacity: 0; transform: translateX(-8px); } }
+.phone:has(.layer.on) .demo-tip { display: none; }
 .demo-pill.tuck { transform: translateY(-64px); opacity: 0; pointer-events: none; }
 .phone:has(.layer.on) .demo-pill { opacity: 0; pointer-events: none; }
 
@@ -1106,3 +1118,71 @@ button.cal-c:hover { transform: scale(1.06); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .flame.lit { animation: none; }
 }
+
+/* ---------- Güvenli giriş animasyonları ----------
+   İçerik varsayılan olarak görünürdür. Giriş animasyonları (opaklık 0'dan başlayanlar dahil)
+   yalnızca sayfa görünürken ve ilk boyamadan sonra <html> sınıfı "anim-ok" eklenince çalışır.
+   Arka plan sekmesi / gizli önizleme gibi zaman çizelgesinin ilerlemediği durumlarda
+   animasyonlar tamamen kapalıdır, böylece içerik asla görünmez kalmaz. */
+html:not(.anim-ok) .view, html:not(.anim-ok) .view *, html:not(.anim-ok) .sheet-body * { animation: none !important; }
+
+/* ---------- Bugün: haftalık mürekkep şeridi ---------- */
+.hero-today { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; row-gap: 16px; align-items: center; }
+@media (max-width: 370px) { .hero-today { column-gap: 12px; } }
+.ink-week { grid-column: 1 / -1; position: relative; z-index: 1; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+.iw-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 8px; }
+.iw-head b { font-family: var(--font-display); font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 650; }
+.iw-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.iw-day { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; }
+.iw-cell { position: relative; width: 100%; aspect-ratio: 1 / 1.1; max-height: 40px; border-radius: 10px; background: var(--hm-0); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.iw-cell i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, var(--hm-3), var(--hm-4)); transition: height .9s var(--ease); }
+.iw-day.full .iw-cell i { background: var(--hm-4); }
+.iw-cell b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--saffron); font-size: 13px; }
+.iw-day.none .iw-cell { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.iw-day.exc .iw-cell { background: repeating-linear-gradient(135deg, var(--paper-2) 0 4px, var(--card) 4px 8px); }
+.iw-day.today .iw-cell { box-shadow: 0 0 0 2px var(--saffron); }
+.iw-day.sel:not(.today) .iw-cell { box-shadow: 0 0 0 2px var(--ink); }
+.iw-l { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.iw-day.today .iw-l { color: var(--saffron-deep); }
+
+/* ---------- Rapor: alanlar halka dizisi ---------- */
+.area-rings { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 0; padding: 4px 16px 6px; scroll-snap-type: x proximity; }
+.area-rings::-webkit-scrollbar { display: none; }
+.area-rings li { flex: none; scroll-snap-align: start; animation: rise .45s var(--ease) both; }
+.area { width: 112px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px 12px; border-radius: 20px; background: linear-gradient(180deg, var(--ts), var(--card) 75%); box-shadow: inset 0 0 0 1px var(--line); text-align: center; }
+.area:hover { box-shadow: inset 0 0 0 1.5px var(--t); }
+.area .ring-track { stroke: color-mix(in srgb, var(--t) 18%, var(--card)); }
+.ar-num { font-family: var(--font-display); font-weight: 650; font-size: 21px; color: var(--td); letter-spacing: -.02em; }
+.ar-num small { font-size: .55em; position: relative; top: -.42em; margin-right: 1px; font-weight: 600; }
+.ar-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
+.ar-role { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+/* ---------- Rapor: en iyi hafta parantezi ---------- */
+.ink-strip-wrap { position: relative; }
+.ink-strip-wrap.has-br { padding-bottom: 34px; }
+.bw-br { position: absolute; bottom: 18px; height: 10px; border: 1.5px solid #F0B14F; border-top: 0; border-radius: 0 0 6px 6px; }
+.bw-br em { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -2px); font-style: italic; font-family: var(--font-display); font-size: 12px; color: #F0B14F; white-space: nowrap; padding: 0 4px; }
+.rband .ink-strip-wrap.has-br { margin-bottom: 6px; }
+
+/* ---------- Rapor: kapanış (defter sonu) ---------- */
+.rclose { position: relative; margin: 8px 0 18px; padding: 26px 22px 20px; border-radius: 6px 24px 24px 6px; background: var(--card); box-shadow: var(--shadow), inset 5px 0 0 var(--ink); }
+.rclose::before { content: "“"; position: absolute; top: -6px; left: 14px; font-family: var(--font-display); font-size: 72px; line-height: 1; color: var(--saffron); opacity: .55; }
+.rclose-text { font-family: var(--font-display); font-style: italic; font-weight: 420; font-size: 18px; line-height: 1.5; color: var(--text); padding-left: 6px; }
+.rclose-text b { font-style: italic; font-weight: 650; color: var(--ink); }
+.rclose-sign { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line-strong); text-align: right; }
+.rclose-sign > span:last-child { display: flex; flex-direction: column; }
+.rclose-sign b { font-family: var(--font-display); font-style: italic; font-size: 15px; font-weight: 560; }
+.rclose-sign small { font-size: 11.5px; color: var(--muted); }
+.seal { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #F3C06B, #C9831E); color: #FFF7E6; font-size: 18px; box-shadow: 0 0 0 3px var(--card), 0 0 0 4.5px #C9831E, 0 4px 10px -4px rgba(120,70,0,.5); transform: rotate(-8deg); }
+
+/* ---------- Büyük yüzdeler: oransal, bitişik "%" ---------- */
+.big-num small { font-size: .42em; margin-right: .04em; vertical-align: baseline; position: relative; top: -.92em; letter-spacing: 0; font-weight: 600; }
+.rband-num small { font-size: .4em; margin-right: .04em; vertical-align: baseline; position: relative; top: -1.02em; letter-spacing: 0; font-weight: 500; }
+
+/* ---------- Seri yıldızı: her temada görünür ---------- */
+.cal-star { right: 4px; bottom: 4px; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: rgba(15, 26, 22, .62); color: #F0B14F !important; font-size: 11px; line-height: 1; text-shadow: none; }
+.hm-star { fill: #F0B14F; stroke: rgba(15, 26, 22, .7); stroke-width: 1.2px; paint-order: stroke; }
+[data-theme="dark"] .iw-cell b { color: #0F1A16; }
+
+/* Demo ipucu, düğme gizlenince de gizlenir */
+.demo-pill.tuck ~ .demo-tip { opacity: 0; pointer-events: none; }

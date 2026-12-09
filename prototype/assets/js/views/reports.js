@@ -90,12 +90,19 @@
     return best;
   }
   /* "Mürekkep şeridi": dönemin her günü için küçük bir çubuk */
-  function inkStrip(series) {
-    return '<div class="ink-strip" aria-hidden="true">' + series.map(function (d) {
+  function inkStrip(series, bw) {
+    var n = series.length, i0 = -1, cnt = 0;
+    if (bw) {
+      var end = T.addDays(bw.start, 6);
+      series.forEach(function (d, i) { if (d.dk >= bw.start && d.dk <= end) { if (i0 < 0) i0 = i; cnt++; } });
+    }
+    var bracket = i0 >= 0 && cnt < n ? '<span class="bw-br" style="left:' + (i0 / n * 100).toFixed(2) + '%;width:' + (cnt / n * 100).toFixed(2) + '%"><em>en iyi hafta</em></span>' : '';
+    return '<div class="ink-strip-wrap' + (bracket ? ' has-br' : '') + '" aria-hidden="true"><div class="ink-strip">' + series.map(function (d, i) {
       var h = d.total ? Math.max(8, d.pct) : 4;
       var cls = d.excused ? 'x' : !d.total ? 'n' : d.done === d.total ? 'full' : '';
+      if (i0 >= 0 && i >= i0 && i < i0 + cnt) cls += ' bw';
       return '<i class="' + cls + '" style="height:' + h + '%"></i>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + bracket + '</div>';
   }
 
   /* Editoryal başlık bandı */
@@ -108,13 +115,18 @@
       '<p class="eyebrow">' + T.esc(St.periodLabel(T.ui.period)) + ' · ' + o.scope + '</p>' +
       '<div class="rband-row"><span class="rband-num">' + '<small>%</small>' + (o.sum.pct == null ? '–' : o.sum.pct) + '</span>' +
       '<span class="rband-lbl">tamamlama<br><b>' + o.sum.done + '/' + o.sum.total + '</b> görev</span></div>' +
-      '<p class="rband-sent">' + sent + '</p>' + inkStrip(o.series) +
+      '<p class="rband-sent">' + sent + '</p>' + inkStrip(o.series, bw) +
       (o.note ? '<p class="rband-note">' + o.note + '</p>' : '') + '</section>';
   }
   function statStrip(stats) {
     return '<ul class="rstrip">' + stats.map(function (s) {
       return '<li' + (s.cls ? ' class="' + s.cls + '"' : '') + '><span class="rs-num">' + s.n + '</span><span class="rs-l">' + s.l + '</span></li>';
     }).join('') + '</ul>';
+  }
+  /* Kapanış: dergi/defter sonu — italik özet + imza ve mühür */
+  function closing(text) {
+    return '<section class="rclose"><p class="rclose-text">' + text + '</p>' +
+      '<div class="rclose-sign"><span class="seal" aria-hidden="true">✦</span><span><b>Takibat defteri</b><small>' + T.esc(T.fmtLong(T.today())) + '</small></span></div></section>';
   }
   function shareBtn() {
     return '<button type="button" class="btn ghost wide" data-action="shareReport">' + T.icon('share', 18) + 'Raporu paylaş / dışa aktar</button>';
@@ -145,9 +157,12 @@
       var s = St.sum(St.series(function (dk) { return St.day(g.id, uid, dk); }, keys));
       return { g: g, pct: s.pct };
     }).filter(function (x) { return x.pct !== null; }).sort(function (a, b) { return b.pct - a.pct; });
-    html += card('Alanlara göre', 'Kişisel alan ve grupların', C.bars(gItems.map(function (x) {
-      return { label: x.g.name, emoji: x.g.emoji, pct: x.pct, color: T.TINTS[x.g.tint].base, attrs: 'data-action="goReport" data-gid="' + x.g.id + '"', sub: x.g.isPersonal ? 'Yalnızca sen' : (x.g.adminId === uid ? 'Yönetici' : 'Üye') };
-    })), { cls: 'rcard-plain' });
+    html += card('Alanlara göre', 'Kişisel alan ve grupların · dokun, ayrıntıya git', '<ul class="area-rings">' + gItems.map(function (x, i) {
+      return '<li style="animation-delay:' + (i * 60) + 'ms"><button type="button" class="area" data-action="goReport" data-gid="' + x.g.id + '" style="' + UI.tint(x.g.tint) + '" aria-label="' + T.esc(x.g.name) + ' yüzde ' + x.pct + '">' +
+        C.ring({ pct: x.pct, size: 78, stroke: 7, key: 'ar-' + x.g.id + T.ui.period, color: 'var(--t)', inner: '<span class="ar-num"><small>%</small>' + x.pct + '</span>' }) +
+        '<span class="ar-name"><span aria-hidden="true">' + x.g.emoji + '</span> ' + T.esc(x.g.name) + '</span>' +
+        '<span class="ar-role">' + (x.g.isPersonal ? 'Yalnızca sen' : (x.g.adminId === uid ? 'Yönetici' : 'Üye')) + '</span></button></li>';
+    }).join('') + '</ul>', { cls: 'rcard-areas' });
     /* Görevler: en çok yapılan / aksayan (eşik tabanlı) */
     var perf = [];
     groups.forEach(function (g) { St.taskPerf(g.id, keys, [uid]).forEach(function (p) { p.g = g; perf.push(p); }); });
@@ -163,6 +178,12 @@
         noWeak('Aksayan görev yok — tüm görevlerin sağlam gidiyor 🌿' + (lowest && perf.length > 1 ? '<br><small>En düşük: ' + lowest.task.emoji + ' ' + T.esc(lowest.task.title) + ' %' + lowest.pct + '</small>' : ''))) +
       '<p class="rule-note">' + T.icon('info', 13) + R.WEAK_RULE + ' (en az 5 planlı gün).</p>';
     html += card('Görevlerin', 'Dönem içinde', body, { cls: 'rcard-plain' });
+    var strongest = gItems[0];
+    var txt = St.periodLabel(T.ui.period) + ' boyunca <b>' + sum.perfect + ' sayfa</b> tamamen mürekkeplendi' +
+      (strongest ? '; en güçlü alanın <b>' + T.esc(strongest.g.name) + '</b> (%' + strongest.pct + ')' : '') + '.' +
+      (lowest && perf.length > 1 ? ' En çok emek isteyen görevin <b>' + T.esc(lowest.task.title) + '</b>.' : '') +
+      ' ' + (sum.pct >= 80 ? 'Ritmin yerinde; yarın yeni bir sayfa.' : 'Küçük adımlar, uzun defterler yazar.');
+    html += closing(txt);
     html += shareBtn();
     return html;
   };
@@ -241,6 +262,10 @@
         html += card('Üye × gün matrisi', 'Yönetici görünümü · son 14 gün · hücreye dokun', C.matrix({ gid: gid, keys: mk, rows: rows }), { cls: 'rcard-ledger' });
       }
     }
+    var topTask = perf.slice().sort(function (a, b) { return b.pct - a.pct; })[0];
+    html += closing(T.ek(g.name, 'de') + ' ' + St.periodLabel(T.ui.period).toLocaleLowerCase('tr-TR') + ' <b>' + mySum.perfect + ' tam gün</b> biriktirdin' +
+      (grpSum && grpSum.pct != null ? '; grubun ortak defteri %' + grpSum.pct + ' dolu' : '') + '.' +
+      (topTask ? ' En istikrarlı görev: <b>' + T.esc(topTask.task.title) + '</b>.' : '') + ' Seri ' + myStreak.current + ' günde; devam.');
     html += shareBtn();
     return html;
   };
