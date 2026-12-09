@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F1E8">
+  <meta name="description" content="Takibat — günlük görev ve alışkanlık takibi, tıklanabilir prototip">
+  <title>Takibat — Günlük Görev Takibi (Prototip)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231F3D33%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%279%27 fill=%27none%27 stroke=%27%23E8A33D%27 stroke-width=%273.5%27 stroke-dasharray=%2742 60%27 transform=%27rotate(-90 16 16)%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..800,0..100;1,9..144,300..800,0..100&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="stage">
+    <!-- Masaüstü: prototip açıklaması ve hızlı kullanıcı geçişi -->
+    <aside class="side" id="side" aria-label="Prototip bilgisi"></aside>
+
+    <!-- Telefon çerçevesi (mobilde tam ekran) -->
+    <div class="phone" id="phone">
+      <main class="app" id="app">
+        <div class="view" id="view"></div>
+      </main>
+      <nav class="tabbar" id="tabbar" aria-label="Ana gezinme"></nav>
+      <button type="button" class="demo-pill" id="demoPill" aria-haspopup="dialog">Demo</button>
+      <div class="layer" id="layer"></div>
+      <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <noscript><p style="padding:24px">Bu prototip JavaScript gerektirir.</p></noscript>
+
+  <!-- Düz script etiketleri: file:// üzerinden çift tıklamayla çalışır (ES module yok) -->
+  <script src="assets/js/util.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/views/common.js"></script>
+  <script src="assets/js/views/today.js"></script>
+  <script src="assets/js/views/groups.js"></script>
+  <script src="assets/js/views/group.js"></script>
+  <script src="assets/js/views/reports.js"></script>
+  <script src="assets/js/views/profile.js"></script>
+  <script src="assets/js/views/onboarding.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
